@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <style>
+        body {
+            background-color: rgb(228, 153, 228);
+            font-family: Arial, sans-serif;
+            text-align: center;
+        }
+        .heading {
+            color: white;
+            font-size: 30px;
+            font-weight: bold;
+            margin-left: 400px;
+            margin-right: 400px;
+            text-align: center;
+            padding: 30px;
+            background-color:rgb(75, 15, 75);
+            border-radius: 10px;
+        }
+        .container {
+            width: 50%;
+            max-width: 600px;
+            margin: 20px auto;
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background-color:rgb(121, 16, 121);
+            border-radius: 10px;
+            padding: 20px;
+        }
+        .container.show {
+            display: flex;
+        }
+        .table-container {
+            width: 80%;
+            max-width: 900px;
+            margin: 30px auto;
+            background-color:rgb(121, 16, 121);
+            border-radius: 10px;
+            padding: 20px;
+            position: relative;
+        }
+        .add-button {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background-color: rgb(75, 15, 75);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            font-size: 24px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        .add-button:hover {
+            background-color: rgb(100, 30, 100);
+        }
+        input{
+            font-size:large
+        }
+        .guess-form{
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 100%;
+            align-items: center;
+        }
+        .form-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            width: 100%;
+            justify-content: center;
+        }
+        .form-row label {
+            margin: 0;
+            min-width: 80px;
+            text-align: right;
+        }
+        .guess-input{
+            padding: 8px 10px;
+            width: 260px;
+        }
+        .guess-button{
+            padding: 8px 14px;
+            font-size: large;
+            cursor: pointer;
+            margin: 0 5px;
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .message-box{
+            background-color: rgb(75, 15, 75);
+            color: white;
+            padding: 10px 14px;
+            border-radius: 10px;
+            width: fit-content;
+            margin-top: 20px;
+            margin-bottom: 12px;
+        }
+        label {
+            font-size: large;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+        select {
+            font-size: large;
+            padding: 8px 10px;
+            width: 260px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgb(156, 93, 156);
+            border-radius: 10px;
+            overflow: hidden;
+            color:aliceblue;
+        }
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        th {
+            background-color: rgb(50, 10, 50);
+            font-weight: bold;
+            text-align: center;
+        }
+        td {
+            text-align: center;
+        }
+        tr:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        .action-link {
+            color: white;
+            text-decoration: none;
+            font-size: 20px;
+            margin: 0 5px;
+            cursor: pointer;
+        }
+        .action-link:hover {
+        opacity: 0.7;
+        }
+        .search-form {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 15px;
+            background-color: rgb(156, 93, 156); /* हल्की पर्पल लाइन */
+            padding: 8px 12px;
+            border-radius: 8px;
+        }
+        .search-input {
+            flex: 1;
+            max-width: 350px;
+            padding: 6px 10px;
+            font-size: large;
+        }
+        .search-button {
+            padding: 6px 14px;
+            font-size: large;
+            cursor: pointer;
+        }
+        .field-error {
+            color: #ffcccc;
+            font-size: 14px;
+            margin-top: 4px;
+            min-height: 20px;
+        }
+        .field-error.show { font-weight: bold; }
+        .action-btn-info {
+            color: white;
+            text-decoration: none;
+            font-size: 18px;
+            margin: 0 5px;
+            cursor: pointer;
+            background: rgb(75, 15, 75);
+            padding: 4px 10px;
+            border-radius: 6px;
+        }
+        .class-group-title {
+            background-color: rgb(75, 15, 75);
+            color: white;
+            padding: 10px 14px;
+            margin: 18px 0 8px;
+            border-radius: 8px;
+            font-size: large;
+            font-weight: bold;
+            text-align: left;
+        }
+    <title>All Students</title>
+    {% include 'includes/nav_styles.html' %}
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <h3 class="heading">All Students</h3> 
+
+    {% if message %}
+        <div class="message-box" style="margin-left:auto; margin-right:auto;">
+            <strong>{{ message }}</strong>
+        </div>
+    {% endif %}
+    
+    {% if class_groups %}
+    <div class="table-container">
+        
+        <form method="get" action="{% url 'student_list' %}" class="search-form" id="searchForm">
+            <select name="class_id" onchange="this.form.submit()">
+                <option value="">All Classes</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}"
+                        {% if class_id == c.id|stringformat:"s" %}
+                            selected
+                        {% endif %}>
+                    {{ c.name }}
+                </option>
+                {% endfor %}
+            </select>
+            
+            <input
+                type="text"
+                name="search"
+                id="searchInput"
+                class="search-input"
+                placeholder="Search by name or phone number"
+                value="{{ search_query }}"
+                autocomplete="off"
+            >
+            {% if search_query %}
+                <button type="button" class="search-button" id="clearSearchBtn" data-clear-url="{% url 'student_list' %}">
+                    Clear
+                </button>
+            {% endif %}
+        </form>
+
+        {% for group in class_groups %}
+        <div class="class-group-title">
+            {{ group.school_class.name|default:"No Class" }}
+            <span style="font-weight:normal; opacity:0.9;">({{ group.students|length }} students)</span>
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Serial Number</th>
+                    <th>Name</th>
+                    <th>Class</th>
+                    <th>Phone</th>
+                    <th>Fees</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody class="student-group-body">
+                {% for student in group.students %}
+                <tr data-name="{{ student.name|lower }}" data-phone="{{ student.phone|default:'' }}">
+                    <td class="row-serial">{{ forloop.counter }}</td>
+                    <td>{{ student.name }}</td>
+                    <td>{{ student.school_class.name|default:"—" }}</td>
+                    <td>{{ student.phone }}</td>
+                    <td>₹{{ student.fees }}</td>
+                    <td>
+                        <a href="{% url 'edit_student' student.id %}" class="action-link" title="Edit">✏️</a>
+                        <a href="{% url 'delete_student' student.id %}" class="action-link" onclick="return confirm('क्या आप इस student को delete करना चाहते हैं?')" title="Delete">🗑️</a>
+                        <a href="{% url 'view_student' student.id %}" class="action-btn-info" title="Info">ℹ️ Info</a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="table-container">
+        <div style="padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; color: white;">
+            <p>No students registered yet. Please add a student above.</p>
+            <a href="{% url 'student_add' %}" class="action-btn-info" style="display:inline-block; margin-top:10px;">Add Student</a>
+        </div>
+    </div>
+    {% endif %}
+    
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            var clearBtn = document.getElementById('clearSearchBtn');
+            if (clearBtn) {
+                clearBtn.addEventListener('click', function() {
+                    var url = clearBtn.getAttribute('data-clear-url') || '';
+                    window.location.href = url || window.location.pathname;
+                });
+            }
+        });
+        
+        // Instant search - filter table as user types
+        (function() {
+            var searchInput = document.getElementById('searchInput');
+            if (!searchInput) return;
+            var bodies = document.querySelectorAll('.student-group-body');
+            
+            searchInput.addEventListener('input', function() {
+                var query = (this.value || '').trim().toLowerCase();
+                bodies.forEach(function(tableBody) {
+                    var rows = tableBody.querySelectorAll('tr');
+                    var serial = 1;
+                    rows.forEach(function(row) {
+                        var name = (row.getAttribute('data-name') || '').toLowerCase();
+                        var phone = (row.getAttribute('data-phone') || '').toLowerCase();
+                        var show = !query || name.indexOf(query) !== -1 || phone.indexOf(query) !== -1;
+                        row.style.display = show ? '' : 'none';
+                        if (show) {
+                            var serialCell = row.querySelector('.row-serial');
+                            if (serialCell) serialCell.textContent = serial++;
+                        }
+                    });
+                });
+            });
+        })();
+    </script>
+</body>
+</html>

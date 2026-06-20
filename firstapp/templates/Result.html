@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marksheet - {{ student.name }}</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body {
+            background-color: rgb(228, 153, 228);
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        .heading {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            background-color: rgb(75, 15, 75);
+            border-radius: 10px;
+            max-width: 900px;
+            margin: 0 auto 20px;
+        }
+        .card {
+            max-width: 900px;
+            margin: 0 auto;
+            background-color: rgb(121, 16, 121);
+            border-radius: 10px;
+            padding: 18px;
+            color: aliceblue;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .row {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: center;
+        }
+        input, select {
+            font-size: large;
+            padding: 8px 10px;
+            border-radius: 8px;
+            border: none;
+            min-width: 200px;
+        }
+        .btn {
+            display: inline-block;
+            padding: 10px 18px;
+            font-size: large;
+            background-color: rgb(75, 15, 75);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+            border: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: rgb(156, 93, 156);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 16px;
+        }
+        th, td {
+            padding: 12px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        th { background-color: rgb(50, 10, 50); }
+        .msg {
+            margin: 10px auto 0;
+            width: fit-content;
+            background: rgb(75, 15, 75);
+            padding: 10px 14px;
+            border-radius: 10px;
+            color: white;
+        }
+        .nav {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin-top: 14px;
+        }
+        .summary {
+            margin-top: 10px;
+            text-align: center;
+            font-size: large;
+        }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Marksheet - {{ student.name }}</div>
+
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <input type="text" name="subject" placeholder="Subject" required>
+                <input type="number" name="max_marks" placeholder="Max Marks (default 100)" min="1">
+                <input type="number" name="marks_obtained" placeholder="Marks Obtained" min="0" required>
+                <input type="date" name="exam_date" placeholder="Exam Date">
+                <button class="btn" type="submit">Add</button>
+            </div>
+            {% if message %}
+                <div class="msg"><strong>{{ message }}</strong></div>
+            {% endif %}
+        </form>
+
+        <div class="summary">
+            <strong>Total:</strong> {{ total_obtained }}/{{ total_max }}
+            {% if percentage != None %}
+                <span style="margin-left: 10px;"><strong>Percent:</strong> {{ percentage }}%</span>
+            {% endif %}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                    <th>Exam Date</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for e in entries %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td>{{ e.subject }}</td>
+                        <td>{{ e.marks_obtained }}/{{ e.max_marks }}</td>
+                        <td>{{ e.exam_date|default:"—" }}</td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td colspan="4">No marks added yet.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="nav">
+            <a class="btn" href="{% url 'home' %}">🏠 Dashboard</a>
+            <a class="btn" href="{% url 'marksheet_list' %}">Marksheet List</a>
+            <a class="btn" href="{% url 'view_student' student.id %}">← Student Info</a>
+            <a class="btn" href="{% url 'student_homework' student.id %}">Homework</a>
+            <a class="btn" href="{% url 'student_attendance' student.id %}">Attendance</a>
+        </div>
+    </div>
+</body>
+</html>
+

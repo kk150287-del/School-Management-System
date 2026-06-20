@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Marksheet - {{ student.name }}</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; color: #333; }
+        .heading {
+            color: white; font-size: 28px; font-weight: bold; text-align: center;
+            padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px;
+            max-width: 1000px; margin: 0 auto 20px;
+        }
+        .card {
+            max-width: 1000px; margin: 0 auto; background-color: rgb(121, 16, 121);
+            border-radius: 10px; padding: 18px; color: aliceblue;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .row { display:flex; gap:12px; flex-wrap:wrap; align-items:center; justify-content:center; }
+        input, select {
+            font-size: large; padding: 8px 10px; border-radius: 8px; border: none; min-width: 200px;
+        }
+        .btn {
+            display:inline-block; padding: 10px 18px; font-size: large;
+            background-color: rgb(75, 15, 75); color: white; text-decoration:none;
+            border-radius: 8px; cursor:pointer; border:none;
+        }
+        .btn:hover { opacity: 0.9; }
+        table {
+            width:100%; border-collapse: collapse; background-color: rgb(156, 93, 156);
+            border-radius: 10px; overflow:hidden; margin-top: 16px;
+        }
+        th, td { padding: 12px; text-align:center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .msg { margin:10px auto 0; width:fit-content; background: rgb(75, 15, 75); padding: 10px 14px; border-radius:10px; color:white; }
+        .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+        .summary { margin-top: 10px; text-align:center; font-size: large; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Marksheet - {{ student.name }} ({{ student.school_class.name|default:"No Class" }})</div>
+
+    <div class="card">
+        <form method="get" class="row">
+            <select name="exam_id">
+                <option value="">Select Exam</option>
+                {% for ex in exams %}
+                    <option value="{{ ex.id }}" {% if selected_exam and selected_exam.id == ex.id %}selected{% endif %}>{{ ex.name }}</option>
+                {% endfor %}
+            </select>
+            <button class="btn" type="submit">Load</button>
+        </form>
+
+        <form method="post" style="margin-top:12px;">
+            {% csrf_token %}
+            <div class="row">
+                <select name="exam_id" required>
+                    <option value="">Select Exam</option>
+                    {% for ex in exams %}
+                        <option value="{{ ex.id }}" {% if selected_exam and selected_exam.id == ex.id %}selected{% endif %}>{{ ex.name }}</option>
+                    {% endfor %}
+                </select>
+                <select name="subject_id" required>
+                    <option value="">Select Subject</option>
+                    {% for sub in subjects %}
+                        <option value="{{ sub.id }}">{{ sub.name }}</option>
+                    {% endfor %}
+                </select>
+                <input type="number" name="max_marks" placeholder="Max Marks" min="1" value="100">
+                <input type="number" name="marks_obtained" placeholder="Marks Obtained" min="0" required>
+                <button class="btn" type="submit">Save</button>
+            </div>
+            {% if message %}
+                <div class="msg"><strong>{{ message }}</strong></div>
+            {% endif %}
+        </form>
+
+        <div class="summary">
+            <strong>Total:</strong> {{ total_obtained }}/{{ total_max }}
+            {% if percentage != None %}
+                <span style="margin-left: 10px;"><strong>Percent:</strong> {{ percentage }}%</span>
+            {% endif %}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Subject</th>
+                    <th>Marks</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in subject_rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td style="text-align:left"><strong>{{ r.subject.name }}</strong></td>
+                        <td>
+                            {% if r.mark %}
+                                {{ r.mark.marks_obtained }}/{{ r.mark.max_marks }}
+                            {% else %}
+                                —
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">No subjects found for this class.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="nav">
+            <a class="btn" href="{% url 'home' %}">🏠 Dashboard</a>
+            <a class="btn" href="{% url 'marksheet_list' %}">Marksheet List</a>
+            <a class="btn" href="{% url 'view_student' student.id %}">← Student Info</a>
+        </div>
+    </div>
+</body>
+</html>
+

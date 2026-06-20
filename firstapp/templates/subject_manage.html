@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Subjects - {{ school_class.name }}</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; }
+        .heading { color: white; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; max-width: 900px; margin: 0 auto 20px; }
+        .card { max-width: 900px; margin: 0 auto; background-color: rgb(121, 16, 121); border-radius: 10px; padding: 18px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center; }
+        input, select { font-size: large; padding: 8px 10px; border-radius: 8px; border: none; min-width: 220px; }
+        .btn { display:inline-block; padding: 10px 18px; font-size: large; background-color: rgb(75, 15, 75); color: white; text-decoration:none; border-radius: 8px; cursor:pointer; border:none; }
+        .btn:hover { opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .msg { margin:10px auto 0; width:fit-content; background: rgb(75, 15, 75); padding: 10px 14px; border-radius:10px; color:white; }
+        .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Subjects - {{ school_class.name }}</div>
+    <div class="card">
+        <form method="post">
+            {% csrf_token %}
+            <div class="row">
+                <input type="text" name="name" placeholder="Subject name (e.g. Maths)" required>
+                <select name="is_optional">
+                    <option value="0">Mandatory</option>
+                    <option value="1">Optional</option>
+                </select>
+                <button class="btn" type="submit">Add</button>
+            </div>
+            {% if message %}
+                <div class="msg"><strong>{{ message }}</strong></div>
+            {% endif %}
+        </form>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Subject</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in subjects %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td style="text-align:left"><strong>{{ s.name }}</strong></td>
+                        <td>{% if s.is_optional %}Optional{% else %}Mandatory{% endif %}</td>
+                        <td>
+                            <a class="btn" href="{% url 'subject_delete' school_class.id s.id %}" onclick="return confirm('क्या आप {{ s.name }} subject delete करना चाहते हैं?')">Delete</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="4">No subjects yet.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="nav">
+            <a class="btn" href="{% url 'class_manage' %}">← Classes</a>
+            <a class="btn" href="{% url 'home' %}">🏠 Dashboard</a>
+        </div>
+    </div>
+</body>
+</html>
+

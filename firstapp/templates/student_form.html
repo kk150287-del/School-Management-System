@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if edit_student %}Edit Student{% else %}Add Student{% endif %}</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body {
+            background: linear-gradient(160deg, rgb(228, 153, 228), rgb(200, 120, 210));
+            font-family: "Segoe UI", Arial, sans-serif;
+            min-height: 100vh;
+        }
+        .heading {
+            color: white;
+            font-size: 26px;
+            font-weight: 700;
+            text-align: center;
+            padding: 18px;
+            background-color: rgb(75, 15, 75);
+            border-radius: 12px;
+            max-width: 720px;
+            margin: 0 auto 18px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.15);
+        }
+        .container {
+            max-width: 720px;
+            margin: 0 auto 30px;
+            background: rgba(121, 16, 121, 0.95);
+            border-radius: 14px;
+            padding: 22px 20px;
+            color: #fff;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.2);
+        }
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+        .form-grid .full { grid-column: 1 / -1; }
+        .form-grid .triple { grid-column: span 1; }
+        input, select {
+            width: 100%;
+            box-sizing: border-box;
+            font-size: 1rem;
+            padding: 12px 14px;
+            border-radius: 10px;
+            border: 2px solid transparent;
+            background: #fff;
+            color: #333;
+            outline: none;
+            transition: border-color 0.15s, box-shadow 0.15s;
+        }
+        input:focus, select:focus {
+            border-color: rgb(130, 60, 150);
+            box-shadow: 0 0 0 3px rgba(255,255,255,0.25);
+        }
+        input::placeholder { color: #888; }
+        .field-wrap { position: relative; }
+        .field-error {
+            color: #ffc9c9;
+            font-size: 12px;
+            margin-top: 4px;
+            min-height: 16px;
+        }
+        .field-error.show { font-weight: 600; }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 18px;
+        }
+        .btn {
+            padding: 11px 20px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            border-radius: 10px;
+            border: none;
+            background: rgb(50, 10, 50);
+            color: white;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn:hover { opacity: 0.92; }
+        .btn-primary { background: #fff; color: rgb(75, 15, 75); }
+        .message-box {
+            margin-top: 14px;
+            background: rgb(50, 10, 50);
+            padding: 10px 14px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        @media (max-width: 560px) {
+            .form-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+
+    <h1 class="heading">{% if edit_student %}Edit Student{% else %}Add Student{% endif %}</h1>
+
+    <div class="container">
+        <form action="{% if edit_student %}{% url 'edit_student' edit_student.id %}{% else %}{% url 'student_add' %}{% endif %}" method="post" id="studentForm">
+            {% csrf_token %}
+            <div class="form-grid">
+                <input type="text" name="name" id="student_name" placeholder="Student name *" value="{{ edit_student.name|default:'' }}" required class="full">
+
+                <select name="school_class_id" id="school_class_id" required onchange="updateFeesPlaceholder()">
+                    <option value="">Class *</option>
+                    {% for c in classes %}
+                        <option value="{{ c.id }}" data-fees="{{ c.fees }}" {% if edit_student.school_class and edit_student.school_class.id == c.id %}selected{% endif %}>{{ c.name }}</option>
+                    {% endfor %}
+                </select>
+
+                <input type="number" name="fees_paid" id="student_fees_paid" placeholder="Fees to be Deposited (₹)" min="0" value="{% if edit_student %}{{ edit_student.fees_paid }}{% endif %}">
+
+                <div class="field-wrap">
+                    <input type="text" name="phone" id="student_phone" placeholder="Phone (10 digits)" maxlength="10" inputmode="numeric" value="{{ edit_student.phone|default:'' }}">
+                    <div id="phone_error" class="field-error"></div>
+                </div>
+
+                <div class="field-wrap">
+                    <input type="text" name="phone2" id="student_phone2" placeholder="Phone 2 (optional)" maxlength="10" inputmode="numeric" value="{{ edit_student.phone2|default:'' }}">
+                    <div id="phone2_error" class="field-error"></div>
+                </div>
+
+                <input type="text" name="parent_name" id="student_parent_name" placeholder="Parent name" value="{{ edit_student.parent_name|default:'' }}" class="full">
+
+                <input type="text" name="address" id="student_address" placeholder="Address" value="{{ edit_student.address|default:'' }}" class="full">
+            </div>
+
+            <div class="button-group">
+                <button class="btn btn-primary" type="submit" name="action" value="save">{% if edit_student %}Update{% else %}Save{% endif %}</button>
+                {% if not edit_student %}
+                    <button class="btn" type="submit" name="action" value="save_next">Save &amp; Next</button>
+                {% endif %}
+                <a href="{% url 'student_list' %}" class="btn">Back</a>
+            </div>
+
+            {% if message %}
+                <div class="message-box"><strong>{{ message }}</strong></div>
+            {% endif %}
+        </form>
+    </div>
+
+    <script>
+        function updateFeesPlaceholder() {
+            var sel = document.getElementById('school_class_id');
+            var input = document.getElementById('student_fees_paid');
+            if (!sel || !input) return;
+            var opt = sel.options[sel.selectedIndex];
+            var fees = opt && opt.dataset.fees ? opt.dataset.fees : '';
+            input.placeholder = fees ? 'Fees paid (₹) — class fees: ₹' + fees : 'Fees paid (₹)';
+        }
+        updateFeesPlaceholder();
+
+        function validatePhone(value) {
+            value = (value || '').trim();
+            if (!value) return '';
+            if (!/^\d+$/.test(value)) return 'Invalid - only numbers';
+            if (value.length < 10) return 'Enter at least 10 digits';
+            if (value.length > 10) return 'Enter maximum 10 digits';
+            return '';
+        }
+        function bindPhoneValidation(inputId, errorId) {
+            var input = document.getElementById(inputId);
+            var errEl = document.getElementById(errorId);
+            if (!input || !errEl) return;
+            input.addEventListener('input', function() {
+                var msg = validatePhone(this.value);
+                errEl.textContent = msg;
+                errEl.classList.toggle('show', !!msg);
+            });
+            input.addEventListener('keypress', function(e) {
+                if (e.key.length === 1 && !/\d/.test(e.key)) e.preventDefault();
+            });
+        }
+        bindPhoneValidation('student_phone', 'phone_error');
+        bindPhoneValidation('student_phone2', 'phone2_error');
+
+        document.getElementById('studentForm').addEventListener('submit', function(e) {
+            var p1 = document.getElementById('student_phone').value.trim();
+            var p2 = document.getElementById('student_phone2').value.trim();
+            var msg1 = validatePhone(p1);
+            var msg2 = validatePhone(p2);
+            if (msg1) {
+                e.preventDefault();
+                document.getElementById('phone_error').textContent = msg1;
+                document.getElementById('phone_error').classList.add('show');
+                return;
+            }
+            if (msg2) {
+                e.preventDefault();
+                document.getElementById('phone2_error').textContent = msg2;
+                document.getElementById('phone2_error').classList.add('show');
+            }
+        });
+    </script>
+</body>
+</html>

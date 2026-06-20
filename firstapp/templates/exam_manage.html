@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exams</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; }
+        .page-head { display: flex; align-items: center; justify-content: center; gap: 14px; max-width: 1000px; margin: 0 auto 20px; }
+        .heading { flex: 1; color: white; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; }
+        .fab-add { width: 52px; height: 52px; border-radius: 50%; border: none; background: #fff; color: rgb(75, 15, 75); font-size: 32px; line-height: 1; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.25); flex-shrink: 0; }
+        .fab-add:hover { transform: scale(1.05); }
+        .card { max-width: 1000px; margin: 0 auto; background-color: rgb(121, 16, 121); border-radius: 10px; padding: 18px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .filters { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 14px; }
+        .filters select, .filters input { font-size: large; padding: 8px 10px; border-radius: 8px; border: none; min-width: 160px; }
+        table { width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156); border-radius: 10px; overflow: hidden; margin-top: 8px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .btn { display: inline-block; padding: 8px 14px; font-size: 15px; background-color: rgb(75, 15, 75); color: white; text-decoration: none; border-radius: 8px; cursor: pointer; border: none; }
+        .btn:hover { opacity: 0.9; }
+        .status-pill { display: inline-block; padding: 6px 12px; border-radius: 999px; font-size: 14px; font-weight: 600; }
+        .status-exam_pending { background: #fff3cd; color: #856404; }
+        .status-result_declared { background: #d4edda; color: #155724; }
+        .status-result { background: #cce5ff; color: #004085; }
+        .status-result a { color: inherit; text-decoration: underline; }
+        .msg { margin: 10px auto 0; width: fit-content; background: rgb(75, 15, 75); padding: 10px 14px; border-radius: 10px; color: white; }
+        .modal-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 3000; align-items: center; justify-content: center; padding: 16px; }
+        .modal-overlay.open { display: flex; }
+        .modal-box { background: rgb(121, 16, 121); color: #fff; border-radius: 12px; padding: 22px; width: 100%; max-width: 520px; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .modal-box h3 { margin: 0 0 16px; text-align: center; }
+        .modal-row { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 12px; }
+        .modal-row input, .modal-row select { flex: 1 1 140px; font-size: large; padding: 8px 10px; border-radius: 8px; border: none; }
+        .modal-actions { display: flex; gap: 10px; justify-content: center; margin-top: 8px; }
+        tr.hidden-by-filter { display: none; }
+        .no-match { display: none; text-align: center; padding: 16px; opacity: 0.95; }
+        .no-match.show { display: block; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+
+    <div class="page-head">
+        <div class="heading">Exams</div>
+        <button type="button" class="fab-add" id="openExamModal" title="नया Exam बनाएं" aria-label="Create exam">+</button>
+    </div>
+
+    <div class="card">
+        <div class="filters">
+            <select id="filterClass">
+                <option value="">सभी Class</option>
+                {% for c in classes %}
+                    <option value="{{ c.id }}">{{ c.name }}</option>
+                {% endfor %}
+            </select>
+            <select id="filterExamType">
+                <option value="">सभी Exam Type</option>
+                {% for t in exam_type_names %}
+                    <option value="{{ t|lower }}">{{ t }}</option>
+                {% endfor %}
+            </select>
+            <input type="date" id="filterDate" placeholder="Date">
+        </div>
+
+        {% if message %}
+            <div class="msg"><strong>{{ message }}</strong></div>
+        {% endif %}
+
+        <table id="examTable">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Class</th>
+                    <th>Exam</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in exam_rows %}
+                    <tr class="exam-row"
+                        data-class-id="{{ row.exam.school_class.id }}"
+                        data-exam-type="{{ row.exam.name|lower }}"
+                        data-exam-date="{{ row.exam.exam_date|date:'Y-m-d'|default:'' }}">
+                        <td class="row-num">{{ forloop.counter }}</td>
+                        <td>{{ row.exam.school_class.name }}</td>
+                        <td style="text-align:left"><strong>{{ row.exam.name }}</strong></td>
+                        <td>{{ row.exam.exam_date|default:"—" }}</td>
+                        <td>{% if row.exam.exam_time %}{{ row.exam.exam_time|time:"H:i" }}{% else %}—{% endif %}</td>
+                        <td>
+                            {% if row.result_status_key == 'result' or row.result_status_key == 'result_declared' %}
+                                <span class="status-pill status-{{ row.result_status_key }}">
+                                    <a href="{% url 'result_view' %}?exam_id={{ row.exam.id }}">{{ row.result_status_label }}</a>
+                                </span>
+                            {% else %}
+                                <span class="status-pill status-{{ row.result_status_key }}">{{ row.result_status_label }}</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr id="emptyRow"><td colspan="6">अभी कोई exam नहीं है। ऊपर + पर क्लिक करें।</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <p class="no-match" id="noMatchMsg">इस filter से कोई exam नहीं मिला।</p>
+    </div>
+
+    <div class="modal-overlay" id="examModal">
+        <div class="modal-box">
+            <h3>नया Exam</h3>
+            <form method="post">
+                {% csrf_token %}
+                <div class="modal-row">
+                    <select name="class_id" required>
+                        <option value="">Class चुनें</option>
+                        {% for c in classes %}
+                            <option value="{{ c.id }}">{{ c.name }}</option>
+                        {% endfor %}
+                    </select>
+                    <input type="text" name="name" placeholder="Exam name (Midterm / Final)" required>
+                </div>
+                <div class="modal-row">
+                    <input type="date" name="exam_date" value="{{ today_iso }}">
+                    <input type="time" name="exam_time" value="{{ default_exam_time }}">
+                </div>
+                <div class="modal-actions">
+                    <button class="btn" type="submit">Create Exam</button>
+                    <button class="btn" type="button" id="closeExamModal" style="background:#555;">Cancel</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            var modal = document.getElementById('examModal');
+            var openBtn = document.getElementById('openExamModal');
+            var closeBtn = document.getElementById('closeExamModal');
+            if (openBtn) openBtn.addEventListener('click', function () { modal.classList.add('open'); });
+            if (closeBtn) closeBtn.addEventListener('click', function () { modal.classList.remove('open'); });
+            modal.addEventListener('click', function (e) {
+                if (e.target === modal) modal.classList.remove('open');
+            });
+
+            var filterClass = document.getElementById('filterClass');
+            var filterExamType = document.getElementById('filterExamType');
+            var filterDate = document.getElementById('filterDate');
+            var rows = document.querySelectorAll('.exam-row');
+            var noMatch = document.getElementById('noMatchMsg');
+
+            function applyFilters() {
+                var cId = filterClass.value;
+                var eType = (filterExamType.value || '').toLowerCase();
+                var eDate = filterDate.value;
+                var visible = 0;
+                var sn = 1;
+                rows.forEach(function (row) {
+                    var ok = true;
+                    if (cId && row.getAttribute('data-class-id') !== cId) ok = false;
+                    if (eType && row.getAttribute('data-exam-type') !== eType) ok = false;
+                    if (eDate && row.getAttribute('data-exam-date') !== eDate) ok = false;
+                    row.classList.toggle('hidden-by-filter', !ok);
+                    if (ok) {
+                        visible++;
+                        var numCell = row.querySelector('.row-num');
+                        if (numCell) numCell.textContent = sn++;
+                    }
+                });
+                if (noMatch) noMatch.classList.toggle('show', rows.length > 0 && visible === 0);
+            }
+
+            [filterClass, filterExamType, filterDate].forEach(function (el) {
+                el.addEventListener('change', applyFilters);
+                el.addEventListener('input', applyFilters);
+            });
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fees Report</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; }
+        .heading { color: white; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; max-width: 1100px; margin: 0 auto 20px; }
+        .card { max-width: 1100px; margin: 0 auto; background-color: rgb(121, 16, 121); border-radius: 10px; padding: 18px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .btn { display:inline-block; padding: 10px 18px; font-size: large; background-color: rgb(75, 15, 75); color: white; text-decoration:none; border-radius: 8px; cursor:pointer; border:none; }
+        .btn:hover { opacity: 0.9; }
+        .filter-row { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top:10px; align-items:flex-start; }
+        #class_box { position:relative; }
+        #class_input { font-size: large; padding: 8px 10px; border-radius: 8px; border: none; min-width: 240px; }
+        #class_list { display:none; position:absolute; top:42px; left:0; background:white; color:black; border-radius:8px; padding:5px; max-height:180px; overflow-y:auto; width:100%; min-width:240px; z-index:1000; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+        .class-item { padding:8px; cursor:pointer; }
+        .class-item:hover { background:#eee; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Fees Report</div>
+    <div class="card">
+        <div class="filter-row">
+            <div id="class_box" onmouseleave="hideClasses()">
+                <input type="text" id="class_input" placeholder="Search / Select Class" value="{{ selected_class_name }}" onfocus="showClasses()" onkeyup="filterClasses()" autocomplete="off">
+                <div id="class_list">
+                    <div class="class-item" onclick="selectClass('', 'All Classes')">All Classes</div>
+                    {% for c in classes %}
+                        <div class="class-item" onclick="selectClass('{{ c.id }}', '{{ c.name }}')">{{ c.name }}</div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% if selected_class %}
+                <a class="btn" href="{% url 'fees_report' %}">Show All</a>
+            {% endif %}
+        </div>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Class</th>
+                    <th>Students</th>
+                    <th>Total Fees</th>
+                    <th>Paid</th>
+                    <th>Pending</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for row in class_rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td><strong>{{ row.school_class.name }}</strong></td>
+                        <td>{{ row.student_count }}</td>
+                        <td>₹{{ row.total_fees }}</td>
+                        <td>₹{{ row.total_paid }}</td>
+                        <td>₹{{ row.total_pending }}</td>
+                        <td>
+                            <a class="btn" href="{% url 'fees_report_class_students' row.school_class.id %}">View Students</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="7">No classes.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    <script>
+        function showClasses() {
+            document.getElementById('class_list').style.display = 'block';
+            filterClasses();
+        }
+        function hideClasses() {
+            document.getElementById('class_list').style.display = 'none';
+        }
+        function selectClass(id, name) {
+            document.getElementById('class_input').value = name;
+            hideClasses();
+            if (id) {
+                window.location.href = '{% url "fees_report" %}?class_id=' + id;
+            } else {
+                window.location.href = '{% url "fees_report" %}';
+            }
+        }
+        function filterClasses() {
+            var input = document.getElementById('class_input').value.toLowerCase();
+            var items = document.getElementsByClassName('class-item');
+            for (var i = 0; i < items.length; i++) {
+                var text = items[i].innerText.toLowerCase();
+                items[i].style.display = text.includes(input) ? 'block' : 'none';
+            }
+        }
+    </script>
+</body>
+</html>

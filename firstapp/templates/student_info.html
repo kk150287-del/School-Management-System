@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Info - {{ student.name }}</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body {
+            background-color: rgb(228, 153, 228);
+            font-family: Arial, sans-serif;
+            margin: 20px;
+            color: #333;
+        }
+        .heading {
+            color: white;
+            font-size: 28px;
+            font-weight: bold;
+            text-align: center;
+            padding: 20px;
+            background-color: rgb(75, 15, 75);
+            border-radius: 10px;
+            max-width: 600px;
+            margin: 0 auto 20px;
+        }
+        .info-card {
+            max-width: 550px;
+            margin: 0 auto;
+            background-color: rgb(121, 16, 121);
+            border-radius: 10px;
+            padding: 24px;
+            color: aliceblue;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        .info-row {
+            display: flex;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.2);
+            gap: 12px;
+        }
+        .info-row:last-child { border-bottom: none; }
+        .info-label {
+            font-weight: bold;
+            min-width: 140px;
+            color: rgb(220, 200, 255);
+        }
+        .info-value {
+            flex: 1;
+        }
+        .fees-pending {
+            color: #ffcc80;
+        }
+        .fees-paid {
+            color: #90EE90;
+        }
+        .back-btn {
+            display: inline-block;
+            margin-top: 20px;
+            padding: 10px 20px;
+            font-size: large;
+            background-color: rgb(75, 15, 75);
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        .back-btn:hover {
+            background-color: rgb(100, 30, 100);
+        }
+        .nav {
+            max-width: 550px;
+            margin: 14px auto 0;
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <h1 class="heading">Bhoomika coaching center</h1>
+    <div class="info-card">
+        <div class="info-row">
+            <span class="info-label">Name</span>
+            <span class="info-value">{{ student.name }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Parent Name(s)</span>
+            <span class="info-value">{{ student.parent_name|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Phone 1</span>
+            <span class="info-value">{{ student.phone|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Phone 2</span>
+            <span class="info-value">{{ student.phone2|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Class</span>
+            <span class="info-value">{{ student.school_class.name|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Address</span>
+            <span class="info-value">{{ student.address|default:"—" }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Total Fees</span>
+            <span class="info-value">₹{{ student.fees }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Fees Paid</span>
+            <span class="info-value fees-paid">₹{{ student.fees_paid }}</span>
+        </div>
+        <div class="info-row">
+            <span class="info-label">Fees Pending</span>
+            <span class="info-value fees-pending">₹{{ student.fees_pending }}</span>
+        </div>
+    </div>
+    <div class="nav">
+        <a href="{% url 'edit_student' student.id %}" class="back-btn">Edit Student</a>
+    </div>
+</body>
+</html>

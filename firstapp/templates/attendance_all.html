@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attendance</title>
+{% include 'includes/nav_styles.html' %}
+<style>
+body { background-color: rgb(228,153,228); font-family: Arial, sans-serif; margin: 20px; }
+.heading { color: white; font-size: clamp(1.2rem, 4vw, 28px); font-weight: bold; text-align: center; padding: 16px; background-color: rgb(75,15,75); border-radius: 10px; max-width: 100%; margin: 0 auto 16px; }
+.card { max-width: 100%; margin: 0 auto; background-color: rgb(121,16,121); border-radius: 10px; padding: 14px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); box-sizing: border-box; }
+.top-row { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; align-items: center; }
+.top-row select, .top-row input[type="month"] { font-size: 1rem; padding: 8px 10px; border-radius: 8px; border: none; min-width: 140px; max-width: 100%; }
+.btn { display: inline-block; padding: 10px 16px; font-size: 1rem; background-color: rgb(75,15,75); color: white; text-decoration: none; border-radius: 8px; cursor: pointer; border: none; white-space: nowrap; }
+.btn:hover { opacity: 0.9; }
+.btn-create { background: #fff; color: rgb(75,15,75); font-weight: 700; }
+.msg { margin: 10px auto 0; width: fit-content; max-width: 100%; background: rgb(75,15,75); padding: 10px 14px; border-radius: 10px; color: white; text-align: center; }
+.hint { text-align: center; margin-top: 10px; opacity: 0.95; font-size: 14px; }
+.month-title { text-align: center; font-size: 1.1rem; font-weight: 700; margin: 14px 0 8px; }
+.legend { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; font-size: 13px; margin-bottom: 8px; }
+.legend span { display: inline-flex; align-items: center; gap: 4px; }
+.dot-p { color: #90EE90; font-weight: 700; }
+.dot-a { color: #ffb3b3; font-weight: 700; }
+.dot-l { color: #ffe082; font-weight: 700; }
+.table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; border-radius: 10px; margin-top: 10px; background: rgb(156,93,156); }
+.table-wrap table { width: max-content; min-width: 100%; border-collapse: collapse; margin: 0; }
+.table-wrap th, .table-wrap td { padding: 8px 6px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); border-right: 1px solid rgba(255,255,255,0.1); font-size: 13px; white-space: nowrap; }
+.table-wrap th { background-color: rgb(50,10,50); position: sticky; top: 0; z-index: 2; }
+.table-wrap .row-weekday th { font-size: 11px; font-weight: 600; opacity: 0.95; padding: 4px 6px; top: 32px; }
+.table-wrap .col-student { text-align: left; min-width: 120px; max-width: 160px; position: sticky; left: 36px; background: rgb(130,70,130); z-index: 3; font-weight: 600; padding-left: 10px; }
+.table-wrap thead .col-student { background: rgb(50,10,50); z-index: 4; }
+.table-wrap .col-sn { min-width: 36px; position: sticky; left: 0; background: rgb(130,70,130); z-index: 3; }
+.table-wrap thead .col-sn { background: rgb(50,10,50); z-index: 4; }
+.day-link { color: inherit; text-decoration: none; display: block; }
+.day-link:hover { text-decoration: underline; }
+.cell-p { color: #90EE90; font-weight: 700; }
+.cell-a { color: #ffb3b3; font-weight: 700; cursor: pointer; }
+.cell-l { color: #ffe082; font-weight: 700; cursor: pointer; }
+.cell-empty { opacity: 0.45; }
+.cell-today { background: rgba(255,255,255,0.18); outline: 2px solid #fff; }
+.cell-selected-date { background: rgba(255,255,255,0.25); }
+.entry-section { margin-top: 20px; padding-top: 16px; border-top: 2px solid rgba(255,255,255,0.25); }
+.entry-section h3 { text-align: center; margin: 0 0 12px; font-size: 1.05rem; }
+.entry-table-wrap { width: 100%; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.entry-table { width: 100%; min-width: 280px; border-collapse: collapse; background: rgb(156,93,156); border-radius: 10px; overflow: hidden; }
+.entry-table th, .entry-table td { padding: 10px 8px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+.entry-table th { background: rgb(50,10,50); }
+.entry-table td:first-child, .entry-table th:first-child { text-align: left; padding-left: 12px; }
+.entry-table select, .entry-table input[type="text"] { font-size: 0.95rem; padding: 6px 8px; border-radius: 6px; border: none; max-width: 100%; box-sizing: border-box; }
+.entry-table input[type="text"] { width: 100%; min-width: 80px; }
+.submit-row { display: flex; justify-content: center; margin-top: 14px; padding-bottom: 4px; }
+.note-modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 4000; align-items: center; justify-content: center; padding: 16px; }
+.note-modal.open { display: flex; }
+.note-box { background: rgb(75,15,75); color: #fff; border-radius: 12px; padding: 20px; max-width: 360px; width: 100%; text-align: center; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+.note-box p { margin: 12px 0 16px; line-height: 1.5; word-break: break-word; }
+@media (max-width: 480px) {
+    .card { padding: 10px; }
+    .top-row select, .top-row input[type="month"] { min-width: 120px; flex: 1 1 120px; }
+    .table-wrap th, .table-wrap td { padding: 6px 4px; font-size: 11px; }
+    .table-wrap .col-student { min-width: 90px; max-width: 110px; font-size: 11px; }
+}
+</style>
+</head>
+<body>
+{% include 'includes/top_nav.html' %}
+
+<div class="heading">Attendance (Class Wise)</div>
+
+<div class="card">
+<form method="get" class="top-row" id="filterForm">
+    <select name="class_id" id="class_select" onchange="this.form.submit()">
+        {% for c in classes %}
+            <option value="{{ c.id }}"{% if class_id == c.id|stringformat:"s" %} selected{% endif %}>{{ c.name }}</option>
+        {% empty %}
+            <option value="">कोई class नहीं</option>
+        {% endfor %}
+    </select>
+    <input type="month" name="month" value="{{ month_str }}" onchange="this.form.submit()">
+    <button class="btn btn-create" type="submit" name="create" value="1">Create</button>
+</form>
+
+<p class="hint">
+Class चुनते ही monthly table दिखेगी। किसी <strong>date</strong> पर क्लिक करके पुरानी attendance बनाएं/बदलें। <strong>Create</strong> से आज की entry खुलेगी।
+</p>
+
+{% if message %}
+<div class="msg"><strong>{{ message }}</strong></div>
+{% endif %}
+
+{% if selected_class_pk %}
+
+<div class="month-title">{{ selected_class.name }} — {{ month_label }}</div>
+
+<div class="legend">
+    <span><span class="dot-p">P</span> Present</span>
+    <span><span class="dot-a">A</span> Absent (click = note)</span>
+    <span><span class="dot-l">L</span> Leave (click = note)</span>
+    <span>— Not marked</span>
+</div>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+    <th class="col-sn" rowspan="2">#</th>
+    <th class="col-student" rowspan="2">Student</th>
+    {% for h in month_day_headers %}
+    <th class="{% if h.is_today %}cell-today {% endif %}{% if entry_date_str == h.iso %}cell-selected-date{% endif %}">
+        <a class="day-link" href="?class_id={{ class_id }}&month={{ month_str }}&date={{ h.iso }}" title="इस date की attendance बनाएं/बदलें">{{ h.day }}</a>
+    </th>
+    {% endfor %}
+</tr>
+<tr class="row-weekday">
+    {% for h in month_day_headers %}
+    <th{% if h.is_today %} class="cell-today"{% endif %}>{{ h.weekday }}</th>
+    {% endfor %}
+</tr>
+</thead>
+<tbody>
+{% for row in monthly_rows %}
+<tr>
+    <td class="col-sn">{{ forloop.counter }}</td>
+    <td class="col-student">{{ row.student.name }}</td>
+    {% for cell in row.day_cells %}
+    <td class="{% if cell.status == 'Present' %}cell-p{% elif cell.status == 'Absent' %}cell-a{% elif cell.status == 'Leave' %}cell-l{% else %}cell-empty{% endif %}{% if cell.is_today %} cell-today{% endif %}{% if entry_date_str == cell.iso %} cell-selected-date{% endif %}"
+        {% if cell.status == 'Absent' or cell.status == 'Leave' %}
+        data-note="{{ cell.note|default:'' }}"
+        data-student="{{ row.student.name }}"
+        data-status="{{ cell.status }}"
+        data-date="{{ cell.iso }}"
+        onclick="showNote(this)"
+        title="Note देखें"
+        {% else %}
+        title="{{ cell.status|default:'Not marked' }}"
+        {% endif %}>{{ cell.short }}</td>
+    {% endfor %}
+</tr>
+{% empty %}
+<tr>
+    <td colspan="{{ month_days|length|add:2 }}">इस class में कोई student नहीं है।</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+</div>
+
+{% if show_entry_form %}
+<div class="entry-section">
+    <h3>Attendance Entry — {{ entry_date|date:"d M Y (D)" }}</h3>
+    <form method="post">
+        {% csrf_token %}
+        <input type="hidden" name="class_id" value="{{ class_id }}">
+        <input type="hidden" name="month" value="{{ month_str }}">
+        <input type="hidden" name="entry_date" value="{{ entry_date_str }}">
+        <input type="hidden" name="save_today" value="1">
+
+        <div class="entry-table-wrap">
+        <table class="entry-table">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Status</th>
+                    <th>Note</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for r in entry_rows %}
+                <tr>
+                    <td>{{ forloop.counter }}</td>
+                    <td><strong>{{ r.student.name }}</strong></td>
+                    <td>
+                        <select name="status_{{ r.student.id }}">
+                            {% for val, label in status_choices %}
+                            <option value="{{ val }}"{% if r.status == val %} selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </td>
+                    <td>
+                        <input type="text" name="note_{{ r.student.id }}" value="{{ r.note }}" placeholder="Note">
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="4">कोई student नहीं।</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <div class="submit-row">
+            <button class="btn" type="submit">Submit — Save Attendance</button>
+        </div>
+    </form>
+</div>
+{% endif %}
+
+{% else %}
+<p class="hint" style="margin-top:16px;">पहले Classes पेज से कम से कम एक class बनाएं।</p>
+{% endif %}
+
+</div>
+
+<div class="note-modal" id="noteModal">
+    <div class="note-box">
+        <strong id="noteTitle">Note</strong>
+        <p id="noteText"></p>
+        <button class="btn" type="button" onclick="closeNote()">Close</button>
+    </div>
+</div>
+
+<script>
+function showNote(el) {
+    var note = (el.getAttribute('data-note') || '').trim();
+    var student = el.getAttribute('data-student') || '';
+    var status = el.getAttribute('data-status') || '';
+    var date = el.getAttribute('data-date') || '';
+    document.getElementById('noteTitle').textContent = student + ' — ' + status + ' (' + date + ')';
+    document.getElementById('noteText').textContent = note ? note : 'there is no note';
+    document.getElementById('noteModal').classList.add('open');
+}
+function closeNote() {
+    document.getElementById('noteModal').classList.remove('open');
+}
+document.getElementById('noteModal').addEventListener('click', function(e) {
+    if (e.target === this) closeNote();
+});
+</script>
+</body>
+</html>

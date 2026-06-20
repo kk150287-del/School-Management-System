@@ -1,0 +1,16 @@
+<nav class="app-top-nav" aria-label="Main menu">
+    <a class="app-nav-brand" href="{% url 'home' %}">Bhoomika Coaching</a>
+    <div class="app-nav-links">
+        <a href="{% url 'home' %}" class="app-nav-link{% if request.resolver_match.url_name == 'home' %} active{% endif %}">Dashboard</a>
+        <a href="{% url 'student_list' %}" class="app-nav-link{% if request.resolver_match.url_name == 'student_list' or request.resolver_match.url_name == 'view_student' %} active{% endif %}">Student</a>
+        <a href="{% url 'student_add' %}" class="app-nav-link{% if request.resolver_match.url_name == 'student_add' or request.resolver_match.url_name == 'edit_student' %} active{% endif %}">Add Student</a>
+        <a href="{% url 'teacher_placeholder' %}" class="app-nav-link{% if request.resolver_match.url_name == 'teacher_placeholder' %} active{% endif %}">Teacher</a>
+        <a href="{% url 'attendance_all' %}" class="app-nav-link{% if request.resolver_match.url_name == 'attendance_all' or request.resolver_match.url_name == 'student_attendance' %} active{% endif %}">Attendance</a>
+        <a href="{% url 'exam_manage' %}" class="app-nav-link{% if request.resolver_match.url_name == 'exam_manage' %} active{% endif %}">Exam</a>
+        <a href="{% url 'result_view' %}" class="app-nav-link{% if request.resolver_match.url_name == 'result_view' %} active{% endif %}">Result</a>
+        <a href="{% url 'marksheet_list' %}" class="app-nav-link{% if request.resolver_match.url_name == 'marksheet_list' or request.resolver_match.url_name == 'student_marksheet' %} active{% endif %}">Marksheet</a>
+        <a href="{% url 'homework_list' %}" class="app-nav-link{% if request.resolver_match.url_name == 'homework_list' or request.resolver_match.url_name == 'student_homework' %} active{% endif %}">Homework</a>
+        <a href="{% url 'class_manage' %}" class="app-nav-link{% if request.resolver_match.url_name == 'class_manage' or request.resolver_match.url_name == 'subject_manage' %} active{% endif %}">Classes</a>
+        <a href="{% url 'fees_report' %}" class="app-nav-link{% if request.resolver_match.url_name == 'fees_report' or request.resolver_match.url_name == 'fees_report_class_students' %} active{% endif %}">Fees</a>
+    </div>
+</nav>

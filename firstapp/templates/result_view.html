@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Results</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; }
+        .heading { color: white; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; max-width: 1000px; margin: 0 auto 20px; }
+        .card { max-width: 1000px; margin: 0 auto; background-color: rgb(121, 16, 121); border-radius: 10px; padding: 18px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        .row { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; align-items:center; }
+        select { font-size: large; padding: 8px 10px; border-radius: 8px; border: none; min-width: 260px; }
+        .btn { display:inline-block; padding: 10px 18px; font-size: large; background-color: rgb(75, 15, 75); color: white; text-decoration:none; border-radius: 8px; cursor:pointer; border:none; }
+        .btn:hover { opacity: 0.9; }
+        table { width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Results</div>
+    <div class="card">
+        <form method="get" class="row" id="resultForm">
+            <select name="exam_id" onchange="this.form.submit()">
+                {% for e in exams %}
+                    <option value="{{ e.id }}" {% if exam and exam.id == e.id %}selected{% endif %}>
+                        {{ e.school_class.name }} - {{ e.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </form>
+
+        {% if exam %}
+            <div style="margin-top:12px; text-align:center; font-size: large;">
+                <strong>Selected:</strong> {{ exam.school_class.name }} - {{ exam.name }}
+            </div>
+        {% endif %}
+
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Total</th>
+                    <th>Percent</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for r in rows %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td style="text-align:left"><strong>{{ r.student.name }}</strong></td>
+                        <td>{{ r.total_obtained }}/{{ r.total_max }}</td>
+                        <td>{% if r.percent != None %}{{ r.percent }}%{% else %}—{% endif %}</td>
+                        <td>
+                            <a class="btn" href="{% url 'view_student' r.student.id %}">Info</a>
+                            <a class="btn" href="{% url 'student_marksheet' r.student.id %}?exam_id={{ exam.id }}">Marksheet</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="5">No students / no data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="nav">
+            <a class="btn" href="{% url 'home' %}">🏠 Dashboard</a>
+            <a class="btn" href="{% url 'exam_manage' %}">Exams</a>
+        </div>
+    </div>
+</body>
+</html>
+

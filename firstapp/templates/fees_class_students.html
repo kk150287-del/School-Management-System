@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Fees Students</title>
+    {% include 'includes/nav_styles.html' %}
+    <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; }
+        .heading { color: white; font-size: 28px; font-weight: bold; text-align: center; padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px; max-width: 1100px; margin: 0 auto 20px; }
+        .card { max-width: 1100px; margin: 0 auto; background-color: rgb(121, 16, 121); border-radius: 10px; padding: 18px; color: aliceblue; box-shadow: 0 4px 12px rgba(0,0,0,0.2); }
+        table { width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156); border-radius: 10px; overflow: hidden; margin-top: 16px; }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .btn { display:inline-block; padding: 10px 18px; font-size: large; background-color: rgb(75, 15, 75); color: white; text-decoration:none; border-radius: 8px; cursor:pointer; border:none; }
+        .btn:hover { opacity: 0.9; }
+        .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+        .summary { display:flex; gap:12px; flex-wrap:wrap; justify-content:center; margin-top: 10px; font-size: large; }
+        .pill { background: rgb(75, 15, 75); padding: 10px 14px; border-radius: 10px; }
+        .msg { text-align:center; margin-top:14px; font-size: 18px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Fees - {{ school_class.name }}</div>
+    <div class="card">
+        <div class="nav">
+            <a class="btn" href="{% url 'home' %}">🏠 Dashboard</a>
+            <a class="btn" href="{% url 'fees_report' %}">Back to Classes</a>
+            <a class="btn" href="{% url 'student_add' %}">Add Student</a>
+        </div>
+
+        <div class="summary">
+            <div class="pill"><strong>Total Fees:</strong> ₹{{ total_fees }}</div>
+            <div class="pill"><strong>Total Paid:</strong> ₹{{ total_paid }}</div>
+            <div class="pill"><strong>Total Pending:</strong> ₹{{ total_pending }}</div>
+        </div>
+
+        {% if students %}
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Student</th>
+                    <th>Class</th>
+                    <th>Total Fees</th>
+                    <th>Paid</th>
+                    <th>Pending</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for s in students %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td style="text-align:left"><strong>{{ s.name }}</strong></td>
+                        <td>{{ s.school_class.name|default:"—" }}</td>
+                        <td>₹{{ s.fees }}</td>
+                        <td>₹{{ s.fees_paid }}</td>
+                        <td>₹{{ s.fees_pending }}</td>
+                        <td><a class="btn" href="{% url 'edit_student' s.id %}">Edit</a></td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+            <div class="msg">No student in this class.</div>
+        {% endif %}
+    </div>
+</body>
+</html>

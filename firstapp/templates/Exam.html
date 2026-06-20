@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exam List</title>
+    {% include 'includes/nav_styles.html' %}
+        <style>
+        body { background-color: rgb(228, 153, 228); font-family: Arial, sans-serif; margin: 20px; }
+        .heading {
+            color: white; font-size: 28px; font-weight: bold; text-align: center;
+            padding: 20px; background-color: rgb(75, 15, 75); border-radius: 10px;
+            max-width: 900px; margin: 0 auto 20px;
+        }
+        .card {
+            max-width: 900px; margin: 0 auto; background-color: rgb(121, 16, 121);
+            border-radius: 10px; padding: 18px; color: aliceblue;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+        }
+        table {
+            width: 100%; border-collapse: collapse; background-color: rgb(156, 93, 156);
+            border-radius: 10px; overflow: hidden;
+        }
+        th, td { padding: 12px; text-align: center; border-bottom: 1px solid rgba(255,255,255,0.2); }
+        th { background-color: rgb(50, 10, 50); }
+        .btn {
+            display: inline-block; padding: 10px 18px; font-size: large;
+            background-color: rgb(75, 15, 75); color: white; text-decoration: none;
+            border-radius: 8px; cursor: pointer; border: none;
+        }
+        .btn:hover { opacity: 0.9; }
+        .nav { display:flex; justify-content:center; gap:10px; flex-wrap:wrap; margin-top: 14px; }
+    </style>
+</head>
+<body>
+    {% include 'includes/top_nav.html' %}
+    <div class="heading">Exam List</div>
+    <div class="card">
+        <table>
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Exam Course</th>
+                    <th>Exam Name</th>
+                    <th>Exam Date</th>
+                    <th>Exam Time</th>
+                    <th>Total Marks</th>
+                    <th>Passing Marks</th>
+                    <th>Result</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for c in courses %}
+                    <tr>
+                        <td>{{ forloop.counter }}</td>
+                        <td style="text-align:left"><strong>{{ c.name }}</strong></td>
+                        <td><a class="btn" href="{% url 'student_marksheet' c.id %}">Marksheet</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="3">No courses found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
